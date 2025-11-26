@@ -1,0 +1,425 @@
+<div class="dashboard-wrapper" [class.sidebar-collapsed]="sidebarCollapsed">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main content -->
+  <div class="dashboard-content">
+    <!-- Error Alert -->
+    <div *ngIf="loadingError" class="alert alert-error">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ loadingError }}
+      <button class="btn-retry" (click)="refrescarDatos()">Reintentar</button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Cargando datos...</p>
+    </div>
+
+    <!-- Content (Hidden while loading) -->
+    <div [hidden]="isLoading">
+      <!-- Header -->
+      <div class="dashboard-header">
+        <div class="header-top">
+          <div>
+            <h1>Panel Principal</h1>
+            <p class="subtitle">Bienvenido a Cabrejo Gym</p>
+          </div>
+          <button class="btn-refresh" (click)="refrescarDatos()" title="Actualizar datos">
+            <i class="fas fa-sync-alt"></i> Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs visibles solo para ADMIN -->
+      <div *ngIf="isAdmin" class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-users"></i></div>
+        <div class="kpi-value">{{ totalUsuarios }}</div>
+        <div class="kpi-label">Usuarios activos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-id-card"></i></div>
+        <div class="kpi-value">{{ totalMembresias }}</div>
+        <div class="kpi-label">Membresías activas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-calendar-day"></i></div>
+        <div class="kpi-value">{{ clasesHoy.length }}</div>
+        <div class="kpi-label">Clases de hoy</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-peso-sign"></i></div>
+        <div class="kpi-value">{{ ventasMes | monedaColombia }}</div>
+        <div class="kpi-label">Ventas del mes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-box"></i></div>
+        <div class="kpi-value">{{ productosMasVendidos.length }}</div>
+        <div class="kpi-label">Productos más vendidos</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- DASHBOARD ENTRENADOR -->
+      <div *ngIf="isEntrenador" class="entrenador-dashboard">
+        
+        <!-- KPIs del Entrenador -->
+        <div class="kpi-row" *ngIf="resumenEntrenador">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-book"></i></div>
+            <div class="kpi-value">{{ resumenEntrenador.total_clases }}</div>
+            <div class="kpi-label">Mis Clases</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+            <div class="kpi-value">{{ resumenEntrenador.total_inscritos }}</div>
+            <div class="kpi-label">Total Inscritos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-value">{{ resumenEntrenador.asistencia_promedio }}%</div>
+            <div class="kpi-label">Asistencia Promedio</div>
+          </div>
+        </div>
+
+        <!-- Clases de hoy -->
+        <div class="dashboard-block">
+          <div class="block-title naranja">Clases de Hoy</div>
+          <table class="block-table" *ngIf="clasesEntrenadorHoy.length > 0">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Horario</th>
+                <th>Inscritos</th>
+                <th>Capacidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let clase of clasesEntrenadorHoy">
+                <td><b>{{ clase.nombre }}</b></td>
+                <td>{{ clase.horario }}</td>
+                <td>{{ clase.inscritos }}</td>
+                <td>{{ clase.capacidad }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="clasesEntrenadorHoy.length === 0" class="no-data">
+            No tienes clases programadas hoy
+          </div>
+        </div>
+
+        <!-- Todas mis clases -->
+        <div class="dashboard-block">
+          <div class="block-title-with-btn">
+            <span class="block-title naranja">Todas Mis Clases</span>
+            <button class="btn-crear-clase" (click)="abrirFormularioClase()" title="Crear nueva clase">
+              <i class="fas fa-plus"></i> Nueva Clase
+            </button>
+          </div>
+          <table class="block-table" *ngIf="misClases.length > 0">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Horario</th>
+                <th>Inscritos</th>
+                <th>Capacidad</th>
+                <th>Disponibles</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let clase of misClases">
+                <td><b>{{ clase.nombre }}</b></td>
+                <td>{{ clase.horario }}</td>
+                <td><span class="badge-info">{{ clase.inscritos }}</span></td>
+                <td>{{ clase.capacidad }}</td>
+                <td><span class="badge-success">{{ clase.lugares_disponibles }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="misClases.length === 0" class="no-data">
+            No tienes clases asignadas
+          </div>
+        </div>
+
+        <!-- Inscripciones recientes -->
+        <div class="dashboard-block" *ngIf="resumenEntrenador?.inscripciones_recientes">
+          <div class="block-title naranja">Inscripciones Recientes</div>
+          <table class="block-table" *ngIf="resumenEntrenador.inscripciones_recientes.length > 0">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Clase</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let insc of resumenEntrenador.inscripciones_recientes">
+                <td>{{ insc.usuario_nombre }}</td>
+                <td>{{ insc.clase_nombre }}</td>
+                <td>{{ insc.fecha | date:'dd/MM/yyyy' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="resumenEntrenador.inscripciones_recientes.length === 0" class="no-data">
+            Sin inscripciones recientes
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Próximas clases: ADMIN y ENTRENADOR (fallback) -->
+      <div *ngIf="isAdmin && isAdmin" class="dashboard-block">
+        <div class="block-title azul">Próximas clases</div>
+        <table class="block-table">
+          <tr *ngFor="let clase of clasesHoy">
+            <td><b>{{ clase.nombre }}</b></td>
+            <td>{{ clase.hora }}</td>
+            <td>{{ clase.cupos }} t</td>
+          </tr>
+          <tr *ngIf="clasesHoy.length === 0">
+            <td colspan="3">No hay clases programadas para hoy.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Últimas inscripciones: solo ADMIN -->
+      <div *ngIf="isAdmin" class="dashboard-block">
+        <div class="block-title azul">Últimas inscripciones</div>
+        <table class="block-table">
+          <tr *ngFor="let insc of ultimasInscripciones">
+            <td>{{ insc.cliente }}</td>
+            <td>{{ insc.fecha | date:'dd/MM/yyyy' }}</td>
+          </tr>
+          <tr *ngIf="ultimasInscripciones.length === 0">
+            <td colspan="2">Sin inscripciones recientes.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- DASHBOARD CLIENTE/SOCIO -->
+      <div *ngIf="isSocio" class="cliente-dashboard">
+        <!-- Mi Membresía Activa -->
+        <div class="dashboard-block">
+          <div class="block-title azul">Mi Membresía Activa</div>
+          <div *ngIf="miMembresia" class="info-block">
+            <div class="info-row">
+              <span class="label">Estado:</span>
+              <span class="value" [ngClass]="{'activa': miMembresia.estado === 'activa', 'vencida': miMembresia.estado !== 'activa'}">
+                {{ miMembresia.estado | uppercase }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="label">Vence:</span>
+              <span class="value">{{ miMembresia.fecha_fin | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Días restantes:</span>
+              <span class="value">{{ calcularDiasRestantes(miMembresia?.fecha_fin) }}</span>
+            </div>
+          </div>
+          <div *ngIf="!miMembresia" class="no-data">
+            No tienes una membresía activa. <a routerLink="/membresias">Ver planes</a>
+          </div>
+        </div>
+
+        <!-- Mis Clases Inscritas -->
+        <div class="dashboard-block">
+          <div class="block-title azul">Mis Clases Inscritas</div>
+          <table class="block-table" *ngIf="misClasesInscritas.length > 0">
+            <tr *ngFor="let clase of misClasesInscritas">
+              <td><b>{{ clase.nombre || clase.clase_nombre }}</b></td>
+              <td>{{ clase.horario || clase.hora }}</td>
+            </tr>
+          </table>
+          <div *ngIf="misClasesInscritas.length === 0" class="no-data">
+            No estás inscrito en ninguna clase. <a routerLink="/clases">Ver clases disponibles</a>
+          </div>
+        </div>
+
+        <!-- Mis Compras Recientes -->
+        <div class="dashboard-block">
+          <div class="block-title azul">Mis Compras Recientes</div>
+          <table class="block-table" *ngIf="misCompras.length > 0">
+            <tr *ngFor="let compra of misCompras | slice:0:5">
+              <td>{{ compra.fecha | date:'dd/MM/yyyy' }}</td>
+              <td>{{ compra.total | monedaColombia }}</td>
+            </tr>
+          </table>
+          <div *ngIf="misCompras.length === 0" class="no-data">
+            Aún no tienes compras. <a routerLink="/tienda">Ir a la tienda</a>
+          </div>
+        </div>
+
+        <!-- Próximas Clases Disponibles -->
+        <div class="dashboard-block">
+          <div class="block-title azul">Próximas Clases Disponibles</div>
+          <table class="block-table" *ngIf="clasesDisponibles.length > 0">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Horario</th>
+                <th>Disponibles</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let clase of clasesDisponibles | slice:0:5">
+                <td><b>{{ clase.nombre }}</b></td>
+                <td>{{ clase.horario }}</td>
+                <td>
+                  <span class="badge-success" *ngIf="clase.puede_inscribirse">
+                    {{ clase.lugares_disponibles }} / {{ clase.capacidad }}
+                  </span>
+                  <span class="badge-danger" *ngIf="!clase.puede_inscribirse">
+                    LLENO
+                  </span>
+                </td>
+                <td>
+                  <button 
+                    *ngIf="clase.puede_inscribirse"
+                    class="btn-inscribir"
+                    (click)="inscribirse(clase.id, clase.nombre)"
+                    title="Inscribirse a esta clase">
+                    <i class="fas fa-check"></i> Inscribir
+                  </button>
+                  <button 
+                    *ngIf="!clase.puede_inscribirse"
+                    class="btn-inscribir disabled"
+                    disabled
+                    title="Clase llena">
+                    <i class="fas fa-ban"></i> Lleno
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="clasesDisponibles.length === 0" class="no-data">
+            No hay clases disponibles
+          </div>
+        </div>
+      </div>
+
+      <!-- Membresías por vencer: solo ADMIN -->
+      <div *ngIf="isAdmin" class="dashboard-block">
+        <div class="block-title azul">Membresías por vencer</div>
+        <table class="block-table">
+          <tr *ngFor="let m of membresiasPorVencer">
+            <td>{{ m.cliente }}</td>
+            <td>{{ m.fechaVencimiento | date:'dd/MM/yyyy' }}</td>
+          </tr>
+          <tr *ngIf="membresiasPorVencer.length === 0">
+            <td colspan="2">No hay membresías próximas a vencer.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Ventas mensuales: solo ADMIN -->
+      <div *ngIf="isAdmin" class="dashboard-block ventas-mensuales">
+        <div class="block-title azul">Ventas mensuales</div>
+        <canvas baseChart
+          [data]="ventasMensualesData"
+          [options]="ventasMensualesOptions"
+          [type]="'line'">
+        </canvas>
+      </div>
+
+      <!-- Productos más vendidos: solo ADMIN -->
+      <div *ngIf="isAdmin" class="dashboard-block">
+        <div class="block-title azul">Productos más vendidos</div>
+        <table class="block-table">
+          <tr *ngFor="let prod of productosMasVendidos">
+            <td>{{ prod.nombre }}</td>
+            <td>{{ prod.cantidad }}</td>
+          </tr>
+          <tr *ngIf="productosMasVendidos.length === 0">
+            <td colspan="2">No hay ventas de productos.</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Productos con mayor movimiento: solo ADMIN -->
+      <div *ngIf="isAdmin" class="dashboard-block">
+        <div class="block-title azul">Productos con mayor movimiento</div>
+        <ul class="block-list">
+          <li *ngFor="let prod of productosMayorMovimiento">{{ prod }}</li>
+          <li *ngIf="productosMayorMovimiento.length === 0">Sin datos.</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Modal para crear clase (Entrenador) -->
+  <div *ngIf="mostrarFormularioClase" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Nueva Clase</h2>
+        <button class="btn-close" (click)="cerrarFormularioClase()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <form (ngSubmit)="crearClase()">
+          <div class="form-group">
+            <label for="nombre">Nombre de la clase *</label>
+            <input 
+              type="text" 
+              id="nombre" 
+              [(ngModel)]="formClase.nombre"
+              name="nombre"
+              placeholder="ej: Functional Training"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea 
+              id="descripcion" 
+              [(ngModel)]="formClase.descripcion"
+              name="descripcion"
+              placeholder="Describe tu clase"
+              rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="horario">Horario *</label>
+              <input 
+                type="time" 
+                id="horario" 
+                [(ngModel)]="formClase.horario"
+                name="horario"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="capacidad">Capacidad</label>
+              <input 
+                type="number" 
+                id="capacidad" 
+                [(ngModel)]="formClase.capacidad"
+                name="capacidad"
+                min="1"
+                max="50">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="cerrarFormularioClase()">
+              <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="submit" class="btn-submit">
+              <i class="fas fa-save"></i> Crear Clase
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

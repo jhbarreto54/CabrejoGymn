@@ -1,0 +1,26 @@
+# Backend - Laravel
+cabrejo-backend/vendor/
+cabrejo-backend/.env
+cabrejo-backend/.env.local
+cabrejo-backend/storage/logs/*.log
+cabrejo-backend/bootstrap/cache/
+cabrejo-backend/node_modules/
+cabrejo-backend/dist/
+
+# Frontend - Angular
+cabrejo-frontend/node_modules/
+cabrejo-frontend/dist/
+cabrejo-frontend/.angular/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log

@@ -1,0 +1,411 @@
+// Paleta Cabrejo Gym
+$primary-black: #1a1a1a;
+$primary-gold: #ffd700;
+$primary-gold-dark: #ffb703;
+$secondary-gray: #2d2d2d;
+$accent-gray: #404040;
+$text-light: #e0e0e0;
+
+.admin-codes-container {
+  padding: 2rem;
+  background: linear-gradient(135deg, $primary-black 0%, #0d0d0d 100%);
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+
+    h2 {
+      margin: 0;
+      color: $primary-gold;
+      font-weight: 800;
+      font-style: italic;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+    }
+  }
+
+  .tabla-container {
+    background: $secondary-gray;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(255, 215, 0, 0.1);
+    overflow: hidden;
+    border: 2px solid $primary-gold;
+
+    table {
+      margin-bottom: 0;
+
+      thead th {
+        background: $primary-gold;
+        border: none;
+        color: $primary-black;
+        font-weight: 700;
+        padding: 1.25rem;
+        font-style: italic;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid $accent-gray;
+        transition: background-color 0.3s ease;
+
+        &:hover {
+          background-color: $accent-gray;
+        }
+
+        td {
+          padding: 1rem;
+          vertical-align: middle;
+          color: $text-light;
+
+          code {
+            background-color: $primary-black;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            color: $primary-gold;
+            border: 1px solid $primary-gold;
+            font-family: 'Courier New', monospace;
+          }
+        }
+      }
+    }
+  }
+
+  .formulario-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .formulario-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1;
+    }
+
+    .formulario {
+      position: relative;
+      z-index: 2;
+      background: $secondary-gray;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(255, 215, 0, 0.2);
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 2px solid $primary-gold;
+
+      .formulario-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 2px solid $primary-gold;
+        background: $primary-black;
+        color: $primary-gold;
+
+        h3 {
+          margin: 0;
+          font-weight: 800;
+          font-style: italic;
+          font-size: 1.3rem;
+        }
+
+        .btn-close {
+          background: none;
+          border: none;
+          color: $primary-gold;
+          font-size: 1.5rem;
+          cursor: pointer;
+          opacity: 0.8;
+          transition: opacity 0.3s;
+
+          &:hover {
+            opacity: 1;
+            color: $primary-gold-dark;
+          }
+        }
+      }
+
+      .formulario-body {
+        padding: 1.5rem;
+
+        .form-group {
+          margin-bottom: 1.25rem;
+
+          label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: $primary-gold;
+            font-weight: 600;
+            font-style: italic;
+            font-size: 0.95rem;
+          }
+
+          .form-control {
+            border: 2px solid $primary-gold-dark;
+            border-radius: 5px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: $accent-gray;
+            color: $text-light;
+            font-style: italic;
+
+            &:focus {
+              border-color: $primary-gold;
+              box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+              outline: none;
+              background: $primary-black;
+            }
+
+            &.is-invalid {
+              border-color: #ff6b6b;
+            }
+          }
+
+          .invalid-feedback,
+          .form-text {
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            font-style: italic;
+          }
+
+          .invalid-feedback {
+            color: #ff6b6b;
+          }
+
+          .form-text {
+            color: $text-light;
+          }
+        }
+      }
+
+      .codigos-generados {
+        padding: 1.5rem;
+
+        .codigos-header {
+          margin-bottom: 1rem;
+
+          h4 {
+            margin: 0 0 1rem 0;
+            color: $primary-gold;
+            font-weight: 700;
+            font-style: italic;
+            font-size: 1.1rem;
+          }
+        }
+
+        .codigos-list {
+          background-color: $primary-black;
+          border: 2px solid $primary-gold;
+          border-radius: 5px;
+          max-height: 300px;
+          overflow-y: auto;
+          margin-bottom: 1.5rem;
+
+          .codigo {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid $accent-gray;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: $primary-gold;
+            background-color: $accent-gray;
+            user-select: all;
+            transition: background-color 0.3s;
+
+            &:last-child {
+              border-bottom: none;
+            }
+
+            &:hover {
+              background-color: $primary-gold;
+              color: $primary-black;
+            }
+          }
+        }
+
+        .codigos-actions {
+          display: flex;
+          gap: 1rem;
+          justify-content: flex-end;
+
+          button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-style: italic;
+
+            &.btn-primary {
+              background: $primary-gold;
+              color: $primary-black;
+
+              &:hover {
+                background: $primary-gold-dark;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+              }
+            }
+
+            &.btn-success {
+              background-color: #06d6a0;
+              color: $primary-black;
+              border: 2px solid #04a877;
+
+              &:hover {
+                background-color: #04a877;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(6, 214, 160, 0.3);
+              }
+            }
+          }
+        }
+      }
+
+      .formulario-actions {
+        display: flex;
+        gap: 1rem;
+        padding: 1.5rem;
+        border-top: 2px solid $primary-gold;
+        background-color: $primary-black;
+        justify-content: flex-end;
+
+        button {
+          padding: 0.75rem 1.5rem;
+          font-weight: 700;
+          border-radius: 5px;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          font-style: italic;
+
+          &.btn-primary {
+            background: $primary-gold;
+            color: $primary-black;
+
+            &:hover {
+              background: $primary-gold-dark;
+              transform: translateY(-2px);
+              box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            }
+          }
+
+          &.btn-secondary {
+            background-color: $accent-gray;
+            color: $text-light;
+            border: 2px solid $primary-gold;
+
+            &:hover {
+              background-color: $primary-gold;
+              color: $primary-black;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .alert {
+    border-radius: 10px;
+    border: 2px solid $primary-gold;
+    animation: slideDown 0.3s ease-out;
+    background: $secondary-gray;
+    color: $text-light;
+    font-style: italic;
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  }
+
+  .btn {
+    transition: all 0.3s ease;
+    border-radius: 5px;
+    font-weight: 700;
+    font-style: italic;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    &.btn-primary {
+      background: $primary-gold;
+      color: $primary-black;
+      border: none;
+
+      &:hover:not(:disabled) {
+        background: $primary-gold-dark;
+      }
+    }
+
+    &.btn-sm {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+
+      &.btn-danger {
+        background-color: #dc3545;
+        border: 2px solid #c82333;
+        color: white;
+
+        &:hover:not(:disabled) {
+          background-color: #c82333;
+          box-shadow: 0 3px 8px rgba(220, 53, 69, 0.3);
+        }
+
+        &:disabled {
+          background-color: #ccc;
+          cursor: not-allowed;
+          opacity: 0.6;
+        }
+      }
+    }
+  }
+
+  .badge {
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-style: italic;
+
+    &.badge-success {
+      background-color: #06d6a0;
+      color: $primary-black;
+    }
+
+    &.badge-danger {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    &.badge-secondary {
+      background-color: $accent-gray;
+      color: $text-light;
+    }
+  }
+}

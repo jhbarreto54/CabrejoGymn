@@ -1,0 +1,271 @@
+// Paleta Cabrejo Gym
+$primary-black: #1a1a1a;
+$primary-gold: #ffd700;
+$primary-gold-dark: #ffb703;
+$secondary-gray: #2d2d2d;
+$accent-gray: #404040;
+$text-light: #e0e0e0;
+
+.usuarios-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: 20px;
+  min-height: 100vh;
+  background: $primary-black;
+  font-family: 'Poppins', sans-serif;
+
+  .container {
+    width: 100%;
+    max-width: 1000px;
+    padding: 0 20px;
+
+    .card {
+      background: $secondary-gray !important;
+      border: 2px solid $primary-gold;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.15);
+      color: $text-light;
+      padding: 25px;
+      font-style: italic;
+
+      h2 {
+        color: $primary-gold;
+        font-weight: 800;
+        font-size: 24px;
+        margin-bottom: 20px;
+        font-style: italic;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-control {
+        background: $accent-gray;
+        border: 1px solid $primary-gold-dark;
+        color: $text-light;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-style: italic;
+
+        &:focus {
+          background: $primary-black;
+          border-color: $primary-gold;
+          box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+          color: $text-light;
+          outline: none;
+        }
+
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.5);
+        }
+      }
+
+      label {
+        color: $primary-gold;
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+        font-size: 14px;
+        font-style: italic;
+      }
+
+      select {
+        background: $accent-gray;
+        border: 1px solid $primary-gold-dark;
+        color: $text-light;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-family: 'Poppins', sans-serif;
+        font-style: italic;
+
+        &:focus {
+          background: $primary-black;
+          border-color: $primary-gold;
+          box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+          outline: none;
+        }
+
+        option {
+          background: $secondary-gray;
+          color: $text-light;
+        }
+      }
+    }
+  }
+}
+
+.btn-primary {
+  background: $primary-gold;
+  border: none;
+  color: $primary-black;
+  font-weight: 700;
+  font-style: italic;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: $primary-gold-dark;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 215, 0, 0.3);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.btn-danger {
+  background: #dc3545;
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-style: italic;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+
+  &:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+  }
+}
+
+.table {
+  color: $text-light;
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 20px;
+  font-style: italic;
+
+  thead {
+    background: $accent-gray;
+    border-bottom: 2px solid $primary-gold;
+
+    th {
+      color: $primary-gold;
+      font-weight: 700;
+      padding: 12px;
+      text-align: left;
+      font-style: italic;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $accent-gray;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background: rgba(255, 215, 0, 0.05);
+      }
+
+      td {
+        padding: 12px;
+        color: $text-light;
+        font-style: italic;
+      }
+    }
+  }
+}
+
+.badge-role {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-style: italic;
+  display: inline-block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.admin {
+    background: $primary-gold;
+    color: $primary-black;
+  }
+
+  &.entrenador {
+    background: #06d6a0;
+    color: white;
+  }
+
+  &.socio {
+    background: #0099ff;
+    color: white;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+
+  .col-md-6 {
+    grid-column: auto;
+  }
+
+  .col-md-12 {
+    grid-column: 1 / -1;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mb-3 {
+  margin-bottom: 15px;
+}
+
+.mt-2 {
+  margin-top: 10px;
+}
+
+.ms-auto {
+  margin-left: auto;
+}
+
+@media (max-width: 768px) {
+  .usuarios-wrapper {
+    padding: 10px;
+
+    .container {
+      max-width: 100%;
+
+      .card {
+        padding: 15px;
+
+        h2 {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+
+  .table {
+    font-size: 12px;
+
+    thead th {
+      padding: 8px;
+    }
+
+    tbody td {
+      padding: 8px;
+    }
+  }
+
+  .btn-primary,
+  .btn-danger {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+}

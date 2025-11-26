@@ -1,0 +1,60 @@
+<nav class="sidebar" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header">
+    <button class="toggle-btn" (click)="toggleSidebar()" title="Contraer/Expandir">
+      <i class="fas" [ngClass]="isCollapsed ? 'fa-chevron-right' : 'fa-chevron-left'"></i>
+    </button>
+    <i class="fas fa-dumbbell" *ngIf="!isCollapsed"></i>
+    <span *ngIf="!isCollapsed">Cabrejo Gym</span>
+  </div>
+
+  <ul class="nav-menu">
+    <li>
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="fas fa-chart-line"></i>
+        <span>Panel</span>
+      </a>
+    </li>
+
+    <!-- Informes -->
+    <li>
+      <a routerLink="/reportes" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="fas fa-file-chart-line"></i>
+        <span>Informes</span>
+      </a>
+    </li>
+
+    <!-- Usuario regular -->
+    <li *ngIf="!isAdmin" class="nav-group">
+      <a href="#" class="nav-title">
+        <i class="fas fa-user"></i>
+        <span>Mi Cuenta</span>
+      </a>
+      <ul class="submenu">
+        <li><a routerLink="/perfil" routerLinkActive="active"><i class="fas fa-user-circle"></i> Mi Perfil</a></li>
+        <li><a routerLink="/membresias" routerLinkActive="active"><i class="fas fa-id-card"></i> Membresías</a></li>
+        <li><a routerLink="/clases" routerLinkActive="active"><i class="fas fa-dumbbell"></i> Mis Clases</a></li>
+      </ul>
+    </li>
+
+    <!-- Admin only -->
+    <li *ngIf="isAdmin" class="nav-group">
+      <a href="#" class="nav-title">
+        <i class="fas fa-cog"></i>
+        <span>Administración</span>
+      </a>
+      <ul class="submenu">
+        <li><a routerLink="/admin/usuarios" routerLinkActive="active"><i class="fas fa-users"></i> Gestionar Usuarios</a></li>
+        <li><a routerLink="/admin/codigos" routerLinkActive="active"><i class="fas fa-key"></i> Códigos de Invitación</a></li>
+        <li><a routerLink="/admin/planes" routerLinkActive="active"><i class="fas fa-list"></i> Planes de Membresía</a></li>
+        <li><a routerLink="/admin/ventas" routerLinkActive="active"><i class="fas fa-shopping-cart"></i> Ventas de Tienda</a></li>
+      </ul>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Cerrar Sesión</span>
+    </button>
+  </div>
+</nav>

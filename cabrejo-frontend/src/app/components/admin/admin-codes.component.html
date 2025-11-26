@@ -1,0 +1,158 @@
+<div class="admin-codes-container">
+  <div class="header">
+    <h2>Códigos de Invitación</h2>
+    <button class="btn btn-primary" (click)="abrirFormulario()">
+      <i class="fas fa-plus"></i> Generar Códigos
+    </button>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = ''"></button>
+  </div>
+
+  <!-- Formulario de generación -->
+  <div *ngIf="showForm" class="formulario-container">
+    <div class="formulario-backdrop" (click)="cerrarFormulario()"></div>
+    <div class="formulario">
+      <div class="formulario-header">
+        <h3>Generar Códigos de Invitación</h3>
+        <button class="btn-close" (click)="cerrarFormulario()"></button>
+      </div>
+
+      <!-- Sección de códigos generados -->
+      <div *ngIf="showGeneratedCodes" class="codigos-generados">
+        <div class="codigos-header">
+          <h4>Códigos Generados:</h4>
+        </div>
+        <div class="codigos-list">
+          <div class="codigo" *ngFor="let code of generatedCodes">
+            {{ code }}
+          </div>
+        </div>
+        <div class="codigos-actions">
+          <button class="btn btn-primary" (click)="copiarCodigos()">
+            <i class="fas fa-copy"></i> Copiar
+          </button>
+          <button class="btn btn-success" (click)="descargarCodigos()">
+            <i class="fas fa-download"></i> Descargar
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <form [formGroup]="form" (ngSubmit)="generar()" class="formulario-body" *ngIf="!showGeneratedCodes">
+        <div class="form-group">
+          <label>Rol para el cual es el código</label>
+          <select class="form-control" formControlName="rol">
+            <option value="entrenador">Entrenador</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Cantidad de códigos</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            formControlName="cantidad"
+            min="1"
+            max="100"
+            [class.is-invalid]="form.get('cantidad')?.invalid && form.get('cantidad')?.touched"
+          />
+          <div class="invalid-feedback" *ngIf="form.get('cantidad')?.invalid && form.get('cantidad')?.touched">
+            Cantidad debe estar entre 1 y 100
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Válido por (días)</label>
+          <input 
+            type="number" 
+            class="form-control" 
+            formControlName="valid_until_days"
+            min="1"
+            max="365"
+            [class.is-invalid]="form.get('valid_until_days')?.invalid && form.get('valid_until_days')?.touched"
+          />
+          <small class="form-text text-muted">Entre 1 y 365 días</small>
+          <div class="invalid-feedback" *ngIf="form.get('valid_until_days')?.invalid && form.get('valid_until_days')?.touched">
+            Días debe estar entre 1 y 365
+          </div>
+        </div>
+
+        <div class="formulario-actions">
+          <button type="button" class="btn btn-secondary" (click)="cerrarFormulario()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Generar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabla de códigos -->
+  <div class="tabla-container">
+    <div *ngIf="loading" class="text-center p-4">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && codes.length === 0" class="alert alert-info">
+      No hay códigos de invitación
+    </div>
+
+    <div *ngIf="!loading && codes.length > 0" class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Código</th>
+            <th>Rol</th>
+            <th>Válido hasta</th>
+            <th>Estado</th>
+            <th>Utilizado por</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let code of codes">
+            <td class="codigo-cell">
+              <code>{{ code.code }}</code>
+            </td>
+            <td>{{ getRolLabel(code.rol) }}</td>
+            <td>{{ formatDate(code.valid_until) }}</td>
+            <td>
+              <span [class]="'badge ' + getStatusBadgeClass(code.status)">
+                {{ getStatusLabel(code.status) }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="code.used_by; else notUsed">
+                {{ code.used_by.nombre }}<br/>
+                <small class="text-muted">{{ code.used_by.email }}</small>
+              </span>
+              <ng-template #notUsed>
+                <span class="text-muted">-</span>
+              </ng-template>
+            </td>
+            <td>
+              <button 
+                class="btn btn-sm btn-danger" 
+                (click)="eliminar(code)"
+                [disabled]="code.used_at"
+                title="Eliminar"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

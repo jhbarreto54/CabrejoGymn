@@ -1,0 +1,36 @@
+<div class="login-container">
+  <!-- Logo Cabrejo Gym -->
+  <div class="logo-section">
+    <div class="logo-wrapper">
+      <img src="/assets/logo-cabrejo.svg" alt="Cabrejo Gym Logo" class="logo-image" />
+    </div>
+    <p class="tagline">Tu Gimnasio, Tu Éxito</p>
+  </div>
+
+  <!-- Formulario Login -->
+  <form [formGroup]="form" (ngSubmit)="submit()" class="card shadow p-4">
+    <h2 class="mb-4 text-center">Iniciar sesión</h2>
+    <div class="mb-3">
+      <label for="email" class="form-label">Correo electrónico</label>
+      <input id="email" type="email" class="form-control" formControlName="email" [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched">
+      <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched" class="invalid-feedback">
+        Ingresa un correo válido.
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Contraseña</label>
+      <input id="password" type="password" class="form-control" formControlName="password" [class.is-invalid]="form.get('password')?.invalid && form.get('password')?.touched">
+      <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched" class="invalid-feedback">
+        Mínimo 4 caracteres.
+      </div>
+    </div>
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+    <button class="btn btn-primary w-100" [disabled]="loading || form.invalid">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+      Ingresar
+    </button>
+    <div class="mt-3 text-center">
+      <p class="mb-0">¿No tienes cuenta? <a routerLink="/register" class="link">Regístrate aquí</a></p>
+    </div>
+  </form>
+</div>

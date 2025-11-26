@@ -1,0 +1,147 @@
+<div class="tienda-wrapper">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content -->
+  <div class="tienda-content">
+    <!-- Error Alert -->
+    <div *ngIf="loadingError" class="alert alert-error">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ loadingError }}
+      <button class="btn-retry" (click)="refrescarProductos()">Reintentar</button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading-spinner">
+      <div class="spinner"></div>
+      <p>Cargando productos...</p>
+    </div>
+
+    <!-- Content (Hidden while loading) -->
+    <div [hidden]="isLoading">
+      <!-- Header -->
+      <div class="tienda-header">
+        <div class="header-top">
+          <div>
+            <h1>🏪 Tienda Cabrejo Gym</h1>
+            <p class="subtitle">Encuentra todo lo que necesitas para tu entrenamiento</p>
+          </div>
+          <button class="btn-refresh" (click)="refrescarProductos()" title="Actualizar productos">
+            <i class="fas fa-sync-alt"></i> Actualizar
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="productos.length === 0" class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No hay productos disponibles en la tienda</p>
+      </div>
+
+      <!-- Productos Grid -->
+      <div class="productos-grid" *ngIf="productos.length > 0">
+        <div class="producto-card" *ngFor="let producto of productos">
+          <div class="producto-imagen">
+            <img [src]="producto.imagen" [alt]="producto.nombre" />
+            <span class="categoria-badge">{{ producto.categoria }}</span>
+          </div>
+
+          <div class="producto-info">
+            <h3 class="producto-nombre">{{ producto.nombre }}</h3>
+            <p class="producto-descripcion">{{ producto.descripcion }}</p>
+            
+            <div class="producto-precio">
+              <span class="precio">{{ producto.precio | monedaColombia }}</span>
+            </div>
+
+            <div class="producto-controles">
+              <div class="cantidad-selector">
+                <button (click)="decrementarCantidad(producto.id)" class="btn-cantidad">−</button>
+                <input 
+                  type="number" 
+                  [(ngModel)]="cantidadesProductos[producto.id]" 
+                  min="1"
+                  class="cantidad-input"
+                />
+                <button (click)="incrementarCantidad(producto.id)" class="btn-cantidad">+</button>
+              </div>
+            </div>
+
+            <button class="btn-agregar" (click)="agregarAlCarrito(producto)">
+              <i class="fas fa-shopping-cart"></i>
+              Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón Carrito Flotante -->
+  <button class="carrito-flotante" (click)="abrirCarrito()" [class.active]="mostrarCarrito">
+    <img src="/assets/icons/carrito.svg" alt="Carrito" class="carrito-icon" />
+    <span class="badge" *ngIf="cantidadItemsCarrito > 0">{{ cantidadItemsCarrito }}</span>
+  </button>
+
+  <!-- Panel Carrito Flotante -->
+  <div class="carrito-panel" [class.abierto]="mostrarCarrito">
+    <div class="carrito-header">
+      <h2>Mi Carrito</h2>
+      <button class="btn-cerrar" (click)="cerrarCarrito()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="carrito-items" *ngIf="carritoItems.length > 0">
+      <div class="item-carrito" *ngFor="let item of carritoItems">
+        <div class="item-imagen">
+          <img [src]="item.imagen" [alt]="item.nombre" />
+        </div>
+        <div class="item-detalles">
+          <h4>{{ item.nombre }}</h4>
+          <p class="item-precio">{{ item.precio | monedaColombia }}</p>
+          <div class="item-cantidad">
+            <button (click)="actualizarCantidadCarrito(item.id, item.cantidad - 1)" class="btn-qty">−</button>
+            <span>{{ item.cantidad }}</span>
+            <button (click)="actualizarCantidadCarrito(item.id, item.cantidad + 1)" class="btn-qty">+</button>
+          </div>
+        </div>
+        <div class="item-subtotal">
+          <p>{{ (item.precio * item.cantidad) | monedaColombia }}</p>
+          <button class="btn-eliminar" (click)="eliminarDelCarrito(item.id)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="carrito-vacio" *ngIf="carritoItems.length === 0">
+      <i class="fas fa-shopping-cart"></i>
+      <p>Tu carrito está vacío</p>
+    </div>
+
+    <div class="carrito-footer">
+      <div class="carrito-total" *ngIf="carritoItems.length > 0">
+        <span>Total:</span>
+        <span class="total-cantidad">{{ totalCarrito | monedaColombia }}</span>
+      </div>
+      <button class="btn-pagar" *ngIf="carritoItems.length > 0" (click)="procederAlPago()">
+        <i class="fas fa-credit-card"></i>
+        Proceder al Pago
+      </button>
+      <button class="btn-vaciar" *ngIf="carritoItems.length > 0" (click)="vaciarCarrito()">
+        Vaciar Carrito
+      </button>
+      <button class="btn-cerrar-carrito" (click)="cerrarTienda()">
+        <i class="fas fa-arrow-left"></i>
+        Volver a Tienda
+      </button>
+    </div>
+  </div>
+
+  <!-- Overlay para cerrar carrito -->
+  <div class="carrito-overlay" *ngIf="mostrarCarrito" (click)="cerrarCarrito()"></div>
+</div>

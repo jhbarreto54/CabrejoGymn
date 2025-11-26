@@ -1,0 +1,114 @@
+<div class="navbar">
+  <div class="navbar-content">
+    <!-- LOGO (Izquierda) -->
+    <div class="navbar-left">
+      <span class="logo">Cabrejo Gym</span>
+    </div>
+
+    <!-- MENÚ HAMBURGUESA (Mobile) -->
+    <button class="menu-hamburger" (click)="toggleMenu()" *ngIf="isLogged">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+
+    <!-- BOTONES DERECHA (Desktop + Mobile) -->
+    <div class="navbar-right" [class.menu-open]="menuOpen">
+      <!-- INFORMACIÓN USUARIO (Derecha - Antes de botones) -->
+      <div class="user-section" *ngIf="isLogged && usuarioActual">
+        <div class="user-info-right">
+          <span class="admin-label" [ngClass]="getRolBadgeClass(usuarioActual.rol)">{{ getRolLabel(usuarioActual.rol) }}</span>
+          <div class="user-details">
+            <span class="user-name">{{ usuarioActual.nombre }}</span>
+            <span class="user-role">{{ usuarioActual.apellido }}</span>
+          </div>
+        </div>
+        <div class="separator-line"></div>
+      </div>
+
+      <!-- Menú de opciones (Mobile) -->
+      <div class="user-menu-mobile" *ngIf="menuOpen">
+        <a routerLink="/perfil" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-user-circle"></i>
+          Mi Perfil
+        </a>
+        
+        <!-- Opciones según rol -->
+        <div class="menu-divider" *ngIf="usuarioActual && usuarioActual.rol === 'admin'"></div>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'admin'" routerLink="/dashboard" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-chart-line"></i>
+          Panel Admin
+        </a>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'admin'" routerLink="/admin/usuarios" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-users"></i>
+          Gestionar Usuarios
+        </a>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'admin'" routerLink="/admin/planes" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-list"></i>
+          Gestionar Planes
+        </a>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'admin'" routerLink="/reportes" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-file-chart-line"></i>
+          Reportes
+        </a>
+
+        <div class="menu-divider" *ngIf="usuarioActual && usuarioActual.rol === 'entrenador'"></div>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'entrenador'" routerLink="/dashboard" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-chart-line"></i>
+          Mi Dashboard
+        </a>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'entrenador'" routerLink="/asistencia" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-clipboard-list"></i>
+          Asistencia
+        </a>
+
+        <div class="menu-divider" *ngIf="usuarioActual && usuarioActual.rol === 'socio'"></div>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'socio'" routerLink="/membresias" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-id-card"></i>
+          Mi Membresía
+        </a>
+        <a *ngIf="usuarioActual && usuarioActual.rol === 'socio'" routerLink="/clases" class="menu-option" (click)="closeMenu()">
+          <i class="fas fa-dumbbell"></i>
+          Mis Clases
+        </a>
+
+        <div class="menu-divider"></div>
+        <button class="btn btn-logout w-100" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          Salir
+        </button>
+      </div>
+
+      <!-- Desktop Menu - Botones Inicio, Perfil, Logout (Derecha) -->
+      <div *ngIf="isLogged && usuarioActual" class="user-menu-desktop">
+        <button class="btn btn-home" routerLink="/dashboard" title="Ir al inicio">
+          <i class="fas fa-home"></i>
+          <span class="btn-text">Inicio</span>
+        </button>
+        <a routerLink="/tienda" class="btn btn-tienda" title="Tienda">
+          <i class="fas fa-store"></i>
+          <span class="btn-text">Tienda</span>
+        </a>
+        <a routerLink="/perfil" class="btn btn-profile" title="Mi Perfil">
+          <i class="fas fa-user-circle"></i>
+          <span class="btn-text">Perfil</span>
+        </a>
+        <button class="btn btn-logout" (click)="logout()" title="Cerrar Sesión">
+          <i class="fas fa-sign-out-alt"></i>
+          <span class="btn-text">Salir</span>
+        </button>
+      </div>
+
+      <!-- No autenticado -->
+      <div *ngIf="!isLogged" class="auth-section">
+        <button class="btn btn-login" routerLink="/login">
+          <i class="fas fa-sign-in-alt"></i>
+          Iniciar Sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay para cerrar menú (Mobile) -->
+  <div class="menu-overlay" *ngIf="menuOpen && isLogged" (click)="closeMenu()"></div>
+</div>

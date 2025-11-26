@@ -1,0 +1,79 @@
+<div class="asistencia-container">
+  <div class="asistencia-header">
+    <h2>Marcar Asistencia</h2>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+
+  <!-- Tabla de inscritos -->
+  <div *ngIf="!loading && inscritos && inscritos.length > 0" class="card">
+    <div class="card-header">
+      <h5>Inscritos en la Clase</h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>Cliente</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Asistencia</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let inscrito of inscritos">
+              <td>{{ inscrito.usuario.nombre }} {{ inscrito.usuario.apellido }}</td>
+              <td>{{ inscrito.usuario.email }}</td>
+              <td>{{ inscrito.usuario.telefono || '-' }}</td>
+              <td>
+                <span [class]="'badge ' + obtenerBadgeClass(inscrito.asistio)">
+                  {{ obtenerEstadoAsistencia(inscrito.asistio) }}
+                </span>
+              </td>
+              <td>
+                <button 
+                  class="btn btn-sm btn-success me-2"
+                  (click)="marcarAsistencia(inscrito.id, true)"
+                  [disabled]="inscrito.asistio === true"
+                >
+                  <i class="fas fa-check"></i> Presente
+                </button>
+                <button 
+                  class="btn btn-sm btn-danger"
+                  (click)="marcarAsistencia(inscrito.id, false)"
+                  [disabled]="inscrito.asistio === false"
+                >
+                  <i class="fas fa-times"></i> Ausente
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sin inscritos -->
+  <div *ngIf="!loading && (!inscritos || inscritos.length === 0)" class="alert alert-info">
+    <i class="fas fa-info-circle"></i>
+    No hay inscritos en esta clase.
+  </div>
+</div>

@@ -1,0 +1,340 @@
+<div class="reportes-container">
+  <div class="header">
+    <h2>Informes</h2>
+    <p class="subtitle" *ngIf="userRole === 'admin'">Análisis de operaciones y rendimiento del gimnasio</p>
+    <p class="subtitle" *ngIf="userRole === 'entrenador'">Reporte de clases y asistencia de estudiantes</p>
+    <p class="subtitle" *ngIf="userRole === 'socio'">Tu membresía, clases y progreso personal</p>
+  </div>
+
+  <div *ngIf="loading" class="text-center p-4">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando reportes...</span>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && userRole === 'admin'" class="reportes-grid">
+    <!-- ADMIN VIEW -->
+    <!-- Resumen KPI -->
+    <div class="kpi-section">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-dollar-sign"></i>
+          <h3>Ingresos Totales</h3>
+        </div>
+        <div class="kpi-value">${{ getTotalIngresos() }}</div>
+        <p class="kpi-label">Últimos 6 meses</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-users"></i>
+          <h3>Usuarios Activos</h3>
+        </div>
+        <div class="kpi-value">{{ getTotalUsuarios() }}</div>
+        <p class="kpi-label">Total de cuentas</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-chart-line"></i>
+          <h3>Ocupación Promedio</h3>
+        </div>
+        <div class="kpi-value">{{ getPromedioOcupacion() }}%</div>
+        <p class="kpi-label">Clases disponibles</p>
+      </div>
+    </div>
+
+    <!-- Ingresos Mensuales -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Ingresos Mensuales</h4>
+        <button class="btn btn-sm btn-secondary" (click)="descargarReporte('ingresos')">
+          <i class="fas fa-download"></i> Descargar
+        </button>
+      </div>
+
+      <div class="chart-placeholder">
+        <div class="chart-bars">
+          <div class="bar-group" *ngFor="let mes of ingresosMensuales.labels; let i = index">
+            <div class="bar-container">
+              <div 
+                class="bar" 
+                [style.height.%]="(ingresosMensuales.datasets[0].data[i] / 5000) * 100"
+              ></div>
+            </div>
+            <label>{{ mes.substring(0, 3) }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="datos-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th class="text-right">Ingresos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let mes of ingresosMensuales.labels; let i = index">
+              <td>{{ mes }}</td>
+              <td class="text-right">${{ ingresosMensuales.datasets[0].data[i] }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Usuarios por Rol -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Usuarios por Rol</h4>
+        <button class="btn btn-sm btn-secondary" (click)="descargarReporte('usuarios')">
+          <i class="fas fa-download"></i> Descargar
+        </button>
+      </div>
+
+      <div class="usuarios-grid">
+        <div class="usuario-item">
+          <div class="usuario-icon admin">
+            <i class="fas fa-crown"></i>
+          </div>
+          <h5>Administradores</h5>
+          <p class="usuario-count">{{ usuariosActivos.admin }}</p>
+        </div>
+
+        <div class="usuario-item">
+          <div class="usuario-icon trainer">
+            <i class="fas fa-dumbbell"></i>
+          </div>
+          <h5>Entrenadores</h5>
+          <p class="usuario-count">{{ usuariosActivos.entrenador }}</p>
+        </div>
+
+        <div class="usuario-item">
+          <div class="usuario-icon member">
+            <i class="fas fa-user"></i>
+          </div>
+          <h5>Socios</h5>
+          <p class="usuario-count">{{ usuariosActivos.socio }}</p>
+        </div>
+      </div>
+
+      <div class="datos-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Rol</th>
+              <th class="text-right">Cantidad</th>
+              <th class="text-right">Porcentaje</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Administrador</td>
+              <td class="text-right">{{ usuariosActivos.admin }}</td>
+              <td class="text-right">{{ ((usuariosActivos.admin / getTotalUsuarios()) * 100).toFixed(1) }}%</td>
+            </tr>
+            <tr>
+              <td>Entrenador</td>
+              <td class="text-right">{{ usuariosActivos.entrenador }}</td>
+              <td class="text-right">{{ ((usuariosActivos.entrenador / getTotalUsuarios()) * 100).toFixed(1) }}%</td>
+            </tr>
+            <tr>
+              <td>Socio</td>
+              <td class="text-right">{{ usuariosActivos.socio }}</td>
+              <td class="text-right">{{ ((usuariosActivos.socio / getTotalUsuarios()) * 100).toFixed(1) }}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Ocupación de Clases -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Ocupación de Clases</h4>
+        <button class="btn btn-sm btn-secondary" (click)="descargarReporte('clases')">
+          <i class="fas fa-download"></i> Descargar
+        </button>
+      </div>
+
+      <div class="clases-grid">
+        <div class="clase-item" *ngFor="let clase of ocupacionClases.labels; let i = index">
+          <h5>{{ clase }}</h5>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" [style.width.%]="ocupacionClases.data[i]"></div>
+          </div>
+          <p class="ocupacion-text">{{ ocupacionClases.data[i] }}% ocupada</p>
+        </div>
+      </div>
+
+      <div class="datos-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Clase</th>
+              <th class="text-right">Ocupación</th>
+              <th class="text-right">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let clase of ocupacionClases.labels; let i = index">
+              <td>{{ clase }}</td>
+              <td class="text-right">{{ ocupacionClases.data[i] }}%</td>
+              <td class="text-right">
+                <span 
+                  class="badge"
+                  [ngClass]="ocupacionClases.data[i] >= 80 ? 'badge-danger' : ocupacionClases.data[i] >= 60 ? 'badge-warning' : 'badge-success'"
+                >
+                  {{ ocupacionClases.data[i] >= 80 ? 'Llena' : ocupacionClases.data[i] >= 60 ? 'Moderada' : 'Disponible' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRENADOR VIEW -->
+  <div *ngIf="!loading && userRole === 'entrenador'" class="reportes-grid">
+    <!-- KPIs para Entrenador -->
+    <div class="kpi-section">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-users"></i>
+          <h3>Mis Estudiantes</h3>
+        </div>
+        <div class="kpi-value">{{ misEstudiantes }}</div>
+        <p class="kpi-label">Total de socios</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-check-circle"></i>
+          <h3>Asistencia Promedio</h3>
+        </div>
+        <div class="kpi-value">{{ miAsistencia }}%</div>
+        <p class="kpi-label">Tasa de asistencia</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-dumbbell"></i>
+          <h3>Mis Clases</h3>
+        </div>
+        <div class="kpi-value">{{ misClases.labels.length }}</div>
+        <p class="kpi-label">Clases impartidas</p>
+      </div>
+    </div>
+
+    <!-- Mis Clases -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Mis Clases</h4>
+        <button class="btn btn-sm btn-secondary" (click)="descargarReporte('clases')">
+          <i class="fas fa-download"></i> Descargar
+        </button>
+      </div>
+
+      <div class="clases-grid">
+        <div class="clase-item" *ngFor="let clase of misClases.labels; let i = index">
+          <h5>{{ clase }}</h5>
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" [style.width.%]="(misClases.data[i] / 25) * 100"></div>
+          </div>
+          <p class="ocupacion-text">{{ misClases.data[i] }} estudiantes</p>
+        </div>
+      </div>
+
+      <div class="datos-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Clase</th>
+              <th class="text-right">Estudiantes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let clase of misClases.labels; let i = index">
+              <td>{{ clase }}</td>
+              <td class="text-right">{{ misClases.data[i] }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIO VIEW -->
+  <div *ngIf="!loading && userRole === 'socio'" class="reportes-grid">
+    <!-- KPIs para Socio -->
+    <div class="kpi-section">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-star"></i>
+          <h3>Mi Membresía</h3>
+        </div>
+        <div class="kpi-value">{{ miMembresia?.tipo }}</div>
+        <p class="kpi-label" [ngClass]="miMembresia?.estado === 'Activa' ? 'text-success' : 'text-danger'">
+          {{ miMembresia?.estado }}
+        </p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-calendar"></i>
+          <h3>Días Restantes</h3>
+        </div>
+        <div class="kpi-value">{{ miMembresia?.diasRestantes }}</div>
+        <p class="kpi-label">Hasta {{ miMembresia?.fechaVencimiento }}</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <i class="fas fa-chart-pie"></i>
+          <h3>Mi Progreso</h3>
+        </div>
+        <div class="kpi-value">{{ miProgreso }}%</div>
+        <p class="kpi-label">De mis objetivos</p>
+      </div>
+    </div>
+
+    <!-- Mis Clases Inscritas -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Mis Clases Inscritas</h4>
+        <button class="btn btn-sm btn-secondary" (click)="descargarReporte('clases')">
+          <i class="fas fa-download"></i> Descargar
+        </button>
+      </div>
+
+      <div class="clases-lista">
+        <div class="clase-item-simple" *ngFor="let clase of misClasesInscritas">
+          <i class="fas fa-check-circle"></i>
+          <p>{{ clase }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="misClasesInscritas.length === 0" class="empty-state">
+        <p>No tienes clases inscritas</p>
+      </div>
+    </div>
+
+    <!-- Progreso -->
+    <div class="reporte-card">
+      <div class="reporte-header">
+        <h4>Mi Progreso</h4>
+      </div>
+
+      <div class="progreso-container">
+        <h5>Objetivo General</h5>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" [style.width.%]="miProgreso"></div>
+        </div>
+        <p class="progreso-text">{{ miProgreso }}% completado</p>
+      </div>
+    </div>
+  </div>
+</div>

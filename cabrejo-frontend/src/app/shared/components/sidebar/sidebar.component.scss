@@ -1,0 +1,234 @@
+// Paleta Cabrejo Gym
+$primary-black: #1a1a1a;
+$primary-gold: #ffd700;
+$primary-gold-dark: #ffb703;
+$secondary-gray: #2d2d2d;
+$accent-gray: #404040;
+$text-light: #e0e0e0;
+
+.sidebar {
+  width: 250px;
+  background: $primary-black;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow-y: auto;
+  color: $text-light;
+  padding: 0;
+  z-index: 1000;
+  box-shadow: 2px 0 15px rgba(255, 215, 0, 0.15);
+  border-right: 2px solid $primary-gold;
+  transition: all 0.3s ease;
+
+  &.collapsed {
+    width: 70px;
+
+    .sidebar-header {
+      padding: 20px 10px;
+      justify-content: center;
+
+      .toggle-btn {
+        margin: 0;
+      }
+    }
+
+    .nav-menu li a span,
+    .nav-menu li .nav-title span {
+      display: none;
+    }
+
+    .nav-menu li a {
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .sidebar-footer {
+      width: 70px;
+    }
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 15px;
+    background: $secondary-gray;
+    border-bottom: 2px solid $primary-gold;
+    font-weight: bold;
+    font-size: 18px;
+    font-style: italic;
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: $primary-gold;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      margin-right: 5px;
+
+      &:hover {
+        color: $primary-gold-dark;
+        transform: scale(1.1);
+      }
+    }
+
+    i {
+      font-size: 24px;
+      color: $primary-gold;
+    }
+
+    span {
+      color: $primary-gold;
+      font-style: italic;
+    }
+  }
+
+  .nav-menu {
+    list-style: none;
+    padding: 20px 0;
+    margin: 0;
+
+    li {
+      margin: 0;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        color: $text-light;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        font-style: italic;
+
+        i {
+          font-size: 16px;
+          width: 20px;
+          text-align: center;
+        }
+
+        &:hover {
+          background: rgba(255, 215, 0, 0.1);
+          color: $primary-gold;
+          padding-left: 25px;
+          border-left: 3px solid $primary-gold;
+        }
+
+        &.active {
+          background: rgba(255, 215, 0, 0.15);
+          color: $primary-gold;
+          border-left: 4px solid $primary-gold;
+          padding-left: 16px;
+        }
+      }
+
+      &.nav-group {
+        margin-top: 10px;
+
+        .nav-title {
+          padding: 12px 20px;
+          font-weight: 600;
+          color: $primary-gold;
+          text-transform: uppercase;
+          font-size: 12px;
+          letter-spacing: 1px;
+          cursor: default;
+          font-style: italic;
+
+          &:hover {
+            background: transparent;
+            color: $primary-gold;
+            padding-left: 20px;
+          }
+        }
+
+        .submenu {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          background: $accent-gray;
+
+          li a {
+            padding: 10px 20px 10px 40px;
+            font-size: 13px;
+            color: $text-light;
+
+            &:hover {
+              background: rgba(255, 215, 0, 0.1);
+              color: $primary-gold;
+              padding-left: 45px;
+            }
+
+            &.active {
+              background: rgba(255, 215, 0, 0.15);
+              color: $primary-gold;
+              padding-left: 36px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .sidebar-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 250px;
+    padding: 15px;
+    transition: all 0.3s ease;
+
+    .logout-btn {
+      width: auto;
+      padding: 12px 8px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      font-style: italic;
+      margin: 0 auto;
+
+      &:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+      }
+
+      i {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+/* Scrollbar styling */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: $primary-black;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: $primary-gold-dark;
+  border-radius: 3px;
+
+  &:hover {
+    background: $primary-gold;
+  }
+}

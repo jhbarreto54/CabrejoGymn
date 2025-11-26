@@ -1,0 +1,70 @@
+<div class="planes-wrapper">
+  <div class="container">
+    <div class="card">
+      <h2>💰 Gestión de Planes</h2>
+
+      <form [formGroup]="planForm" (ngSubmit)="guardarPlan()">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Nombre del Plan</label>
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Plan Mensual">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Precio (COP)</label>
+            <input type="number" class="form-control" formControlName="precio" placeholder="Ej: 80000">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Duración (meses)</label>
+            <input type="number" class="form-control" formControlName="duracion_meses" placeholder="Ej: 1">
+          </div>
+           <div class="col-md-6 mb-3">
+            <label>Descripción</label>
+            <textarea class="form-control" formControlName="descripcion" placeholder="Ej: Acceso completo a todas las áreas"></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-start gap-2">
+            <button type="submit" class="btn btn-primary mt-2">{{ editando ? 'Actualizar Plan' : 'Crear Plan' }}</button>
+            <button type="button" class="btn btn-secondary mt-2" (click)="resetForm()" *ngIf="editando">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card mt-4">
+      <h3>Listado de Planes</h3>
+      <div *ngIf="cargando" class="text-center">
+        <p>Cargando planes...</p>
+      </div>
+      <div *ngIf="errorApi" class="alert alert-danger">
+        Error cargando los datos desde la API.
+      </div>
+
+      <table class="table table-dark table-striped" *ngIf="!cargando && !errorApi">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Duración</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let plan of planes">
+            <td>{{ plan.nombre }}</td>
+            <td>{{ plan.descripcion }}</td>
+            <td>{{ plan.precio | currency:'COP' }}</td>
+            <td>{{ plan.duracion_meses }} mes(es)</td>
+            <td>
+              <button class="btn btn-warning btn-sm me-2" (click)="cargarPlan(plan)">Editar</button>
+              <button class="btn btn-danger btn-sm" (click)="eliminarPlan(plan.id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

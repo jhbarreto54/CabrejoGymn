@@ -1,0 +1,301 @@
+// Paleta Cabrejo Gym
+$primary-black: #1a1a1a;
+$primary-gold: #ffd700;
+$primary-gold-dark: #ffb703;
+$secondary-gray: #2d2d2d;
+$accent-gray: #404040;
+$text-light: #e0e0e0;
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $primary-black 0%, #0d0d0d 100%);
+  font-family: 'Poppins', sans-serif;
+  padding: 20px 40px;
+
+  .logo-section {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    animation: slideDown 0.6s ease-out;
+
+    .logo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 8px;
+
+      .logo-image {
+        max-width: 120px;
+        height: auto;
+        animation: bounce 2s infinite;
+        filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.4));
+      }
+
+      i {
+        font-size: 3.5rem;
+        color: $primary-gold;
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        animation: bounce 2s infinite;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        font-style: italic;
+        color: $primary-gold;
+        margin: 0;
+        letter-spacing: 2px;
+        text-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
+      }
+    }
+
+    .tagline {
+      font-size: 0.8rem;
+      color: $text-light;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 1px;
+      margin: 0;
+      opacity: 0.9;
+    }
+  }
+
+  .card {
+    max-width: 400px;
+    width: 100%;
+    border-radius: 1rem;
+    background: $secondary-gray !important;
+    border: 2px solid $primary-gold;
+    box-shadow: 0 12px 48px rgba(255, 215, 0, 0.15);
+    animation: slideUp 0.6s ease-out;
+    padding: 32px !important;
+
+    h2 {
+      color: $primary-gold;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.5px;
+      margin-bottom: 1.3rem;
+      font-size: 1.3rem;
+    }
+
+    .form-label {
+      color: $primary-gold;
+      font-weight: 600;
+      font-style: italic;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .form-control {
+      background: $accent-gray;
+      border: 1px solid $primary-gold-dark;
+      color: $text-light;
+      font-style: italic;
+      padding: 0.6rem 0.8rem;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+
+      &:focus {
+        background: $primary-black;
+        border-color: $primary-gold;
+        box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+        color: $text-light;
+        outline: none;
+      }
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+    }
+
+    .invalid-feedback {
+      color: #ff6b6b;
+      font-style: italic;
+      display: block;
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+    }
+
+    .btn-primary {
+      background: $primary-gold;
+      border: none;
+      color: $primary-black;
+      font-weight: 700;
+      font-style: italic;
+      padding: 0.7rem;
+      transition: all 0.3s ease;
+      margin-top: 0.8rem;
+      font-size: 0.95rem;
+
+      &:hover:not(:disabled) {
+        background: $primary-gold-dark;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(255, 215, 0, 0.35);
+      }
+
+      &:active {
+        transform: translateY(-1px);
+      }
+
+      &:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+    }
+
+    .alert-danger {
+      background: rgba(220, 53, 69, 0.2);
+      border: 1px solid #dc3545;
+      color: #ff6b6b;
+      font-style: italic;
+      margin: 0.8rem 0;
+      border-radius: 0.5rem;
+      padding: 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .mt-3 {
+      text-align: center;
+      margin-top: 1rem;
+
+      p {
+        color: $text-light;
+        font-style: italic;
+        font-size: 0.8rem;
+        margin: 0;
+
+        a {
+          color: $primary-gold;
+          font-weight: 700;
+          text-decoration: none;
+          transition: all 0.2s;
+
+          &:hover {
+            color: $primary-gold-dark;
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Reducir espacios en Bootstrap */
+.mb-3 {
+  margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+  margin-bottom: 1.2rem !important;
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    padding: 15px;
+
+    .logo-section {
+      margin-bottom: 2.5rem;
+
+      .logo-wrapper {
+        gap: 10px;
+
+        i {
+          font-size: 2.8rem;
+        }
+
+        h1 {
+          font-size: 2rem;
+          letter-spacing: 1.5px;
+        }
+      }
+
+      .tagline {
+        font-size: 0.85rem;
+      }
+    }
+
+    .card {
+      max-width: 100%;
+      padding: 1.5rem !important;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 10px;
+
+    .logo-section {
+      margin-bottom: 2rem;
+
+      .logo-wrapper {
+        flex-direction: column;
+        gap: 8px;
+
+        i {
+          font-size: 2.2rem;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+          letter-spacing: 1px;
+        }
+      }
+
+      .tagline {
+        font-size: 0.8rem;
+      }
+    }
+
+    .card {
+      max-width: 90vw;
+      padding: 1.2rem !important;
+      border-radius: 1rem;
+
+      h2 {
+        font-size: 1.3rem;
+      }
+
+      .btn-primary {
+        padding: 0.7rem;
+        font-size: 0.95rem;
+      }
+    }
+  }
+}

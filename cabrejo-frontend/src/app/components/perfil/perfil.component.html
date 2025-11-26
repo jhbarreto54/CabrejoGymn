@@ -1,0 +1,190 @@
+<div class="perfil-container">
+  <div class="perfil-header">
+    <h2>Mi Perfil</h2>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+
+  <!-- Formulario de Perfil -->
+  <div *ngIf="!loading && usuarioActual" class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5>Información Personal</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="usuarioForm" (ngSubmit)="actualizarPerfil()" class="form-perfil">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Nombre</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    formControlName="nombre"
+                    [class.is-invalid]="usuarioForm.get('nombre')?.invalid && usuarioForm.get('nombre')?.touched"
+                  />
+                  <div class="invalid-feedback" *ngIf="usuarioForm.get('nombre')?.invalid && usuarioForm.get('nombre')?.touched">
+                    El nombre es requerido (mínimo 2 caracteres)
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>Apellido</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    formControlName="apellido"
+                    [class.is-invalid]="usuarioForm.get('apellido')?.invalid && usuarioForm.get('apellido')?.touched"
+                  />
+                  <div class="invalid-feedback" *ngIf="usuarioForm.get('apellido')?.invalid && usuarioForm.get('apellido')?.touched">
+                    El apellido es requerido (mínimo 2 caracteres)
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Email</label>
+              <input 
+                type="email" 
+                class="form-control" 
+                formControlName="email"
+              />
+              <small class="text-muted">El email no puede ser modificado</small>
+            </div>
+
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                formControlName="telefono"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Dirección</label>
+              <input 
+                type="text" 
+                class="form-control" 
+                formControlName="direccion"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info card -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="info-item">
+            <label>Rol:</label>
+            <span class="badge" [ngClass]="{
+              'bg-danger': usuarioActual.rol === 'admin',
+              'bg-primary': usuarioActual.rol === 'entrenador',
+              'bg-success': usuarioActual.rol === 'socio'
+            }">
+              {{ usuarioActual.rol === 'admin' ? 'Administrador' : usuarioActual.rol === 'entrenador' ? 'Entrenador' : 'Socio/Cliente' }}
+            </span>
+          </div>
+
+          <div class="info-item mt-3">
+            <label>Email:</label>
+            <p>{{ usuarioActual.email }}</p>
+          </div>
+
+          <hr>
+
+          <button class="btn btn-primary w-100" (click)="abrirFormularioPassword()">
+            <i class="fas fa-key"></i> Cambiar Contraseña
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario Cambiar Contraseña -->
+  <div *ngIf="showPasswordForm" class="modal-backdrop fade show" style="display: flex;">
+    <div class="modal fade show">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Cambiar Contraseña</h5>
+            <button type="button" class="btn-close" (click)="cerrarFormularioPassword()"></button>
+          </div>
+
+          <form [formGroup]="passwordForm" (ngSubmit)="cambiarPassword()" class="modal-body">
+            <div class="form-group">
+              <label>Contraseña Actual</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                formControlName="passwordActual"
+                [class.is-invalid]="passwordForm.get('passwordActual')?.invalid && passwordForm.get('passwordActual')?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="passwordForm.get('passwordActual')?.invalid && passwordForm.get('passwordActual')?.touched">
+                Contraseña requerida
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Contraseña Nueva</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                formControlName="passwordNueva"
+                [class.is-invalid]="passwordForm.get('passwordNueva')?.invalid && passwordForm.get('passwordNueva')?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="passwordForm.get('passwordNueva')?.invalid && passwordForm.get('passwordNueva')?.touched">
+                Contraseña requerida (mínimo 4 caracteres)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Confirmar Contraseña</label>
+              <input 
+                type="password" 
+                class="form-control" 
+                formControlName="passwordConfirmar"
+                [class.is-invalid]="passwordForm.get('passwordConfirmar')?.invalid && passwordForm.get('passwordConfirmar')?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="passwordForm.get('passwordConfirmar')?.invalid && passwordForm.get('passwordConfirmar')?.touched">
+                Confirma tu contraseña
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="cerrarFormularioPassword()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

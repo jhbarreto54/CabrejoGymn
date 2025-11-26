@@ -1,0 +1,233 @@
+<div class="admin-ventas-wrapper">
+  <!-- Navbar -->
+  <app-navbar></app-navbar>
+
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content -->
+  <div class="admin-ventas-content">
+    <!-- Header -->
+    <div class="admin-header">
+      <h1>💼 Administración de Ventas</h1>
+      <p class="subtitle">Control y gestión de ventas de la tienda</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-shopping-cart"></i></div>
+        <div class="kpi-value">{{ ventas.length }}</div>
+        <div class="kpi-label">Total de Ventas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+        <div class="kpi-value">{{ totalVentas | monedaColombia }}</div>
+        <div class="kpi-label">Ingresos Totales</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="kpi-value">{{ ventasDelMes | monedaColombia }}</div>
+        <div class="kpi-label">Ventas este Mes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="kpi-value">{{ productosConBajoStock.length }}</div>
+        <div class="kpi-label">Bajo Stock</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button 
+        class="tab-button" 
+        [class.active]="tabActivo === 'ventas'"
+        (click)="tabActivo = 'ventas'">
+        <i class="fas fa-receipt"></i>
+        Registro de Ventas
+      </button>
+      <button 
+        class="tab-button" 
+        [class.active]="tabActivo === 'productos'"
+        (click)="tabActivo = 'productos'">
+        <i class="fas fa-box"></i>
+        Gestionar Productos
+      </button>
+    </div>
+
+    <!-- TAB 1: REGISTRO DE VENTAS -->
+    <div *ngIf="tabActivo === 'ventas'" class="tab-content">
+      <div class="filtros">
+        <div class="filtro-grupo">
+          <label>Filtrar por Estado:</label>
+          <select [(ngModel)]="filtroEstado">
+            <option value="todos">Todos los estados</option>
+            <option value="completada">Completadas</option>
+            <option value="pendiente">Pendientes</option>
+            <option value="cancelada">Canceladas</option>
+          </select>
+        </div>
+        <div class="filtro-grupo">
+          <label>Filtrar por Fecha:</label>
+          <input type="date" [(ngModel)]="filtroFecha" />
+          <button (click)="filtroFecha = ''" class="btn-limpiar">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="ventas-table-container">
+        <table class="ventas-table" *ngIf="obtenerVentasFiltradas().length > 0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Productos</th>
+              <th>Total</th>
+              <th>Método de Pago</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let venta of obtenerVentasFiltradas()">
+              <td><strong>#{{ venta.id }}</strong></td>
+              <td>{{ venta.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ venta.cliente }}</td>
+              <td>
+                <div class="productos-list">
+                  <span *ngFor="let prod of venta.productos" class="producto-tag">
+                    {{ prod.nombre }} (x{{ prod.cantidad }})
+                  </span>
+                </div>
+              </td>
+              <td><strong class="precio">{{ venta.total | monedaColombia }}</strong></td>
+              <td>{{ venta.metodoPago }}</td>
+              <td>
+                <select 
+                  [value]="venta.estado"
+                  (change)="cambiarEstadoVenta(venta.id, $any($event).target.value)"
+                  [ngClass]="'estado-' + obtenerClaseEstado(venta.estado)">
+                  <option value="pendiente">Pendiente</option>
+                  <option value="completada">Completada</option>
+                  <option value="cancelada">Cancelada</option>
+                </select>
+              </td>
+              <td>
+                <button class="btn-ver" title="Ver detalles">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="obtenerVentasFiltradas().length === 0" class="sin-datos">
+          <i class="fas fa-inbox"></i>
+          <p>No hay ventas que coincidan con los filtros</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GESTIONAR PRODUCTOS -->
+    <div *ngIf="tabActivo === 'productos'" class="tab-content">
+      <!-- Alerta de Bajo Stock -->
+      <div *ngIf="productosConBajoStock.length > 0" class="alerta-bajo-stock">
+        <i class="fas fa-exclamation-circle"></i>
+        <strong>Productos con bajo stock:</strong>
+        <span *ngFor="let prod of productosConBajoStock" class="stock-tag">
+          {{ prod.nombre }} ({{ prod.stock }} unidades)
+        </span>
+      </div>
+
+      <button class="btn-nuevo-producto" (click)="abrirModalProducto()">
+        <i class="fas fa-plus"></i>
+        Nuevo Producto
+      </button>
+
+      <div class="productos-table-container">
+        <table class="productos-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock Actual</th>
+              <th>Estado Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let producto of productos" [class.bajo-stock]="necesitaReorden(producto)">
+              <td><strong>#{{ producto.id }}</strong></td>
+              <td>{{ producto.nombre }}</td>
+              <td><span class="categoria-badge">{{ producto.categoria }}</span></td>
+              <td>{{ producto.precio | monedaColombia }}</td>
+              <td><strong>{{ producto.stock }}</strong></td>
+              <td>
+                <span 
+                  class="stock-estado"
+                  [ngClass]="necesitaReorden(producto) ? 'bajo' : 'normal'">
+                  {{ necesitaReorden(producto) ? 'BAJO ⚠️' : 'Disponible ✅' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-editar" (click)="abrirModalProducto(producto)" title="Editar">
+                  <i class="fas fa-edit"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar Producto -->
+  <div class="modal-overlay" *ngIf="mostrarModalProducto" (click)="cerrarModalProducto()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ productoEditando?.id ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+        <button class="btn-cerrar" (click)="cerrarModalProducto()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" *ngIf="productoEditando">
+        <div class="form-grupo">
+          <label>Nombre:</label>
+          <input type="text" [(ngModel)]="productoEditando.nombre" placeholder="Nombre del producto" />
+        </div>
+
+        <div class="form-grupo">
+          <label>Categoría:</label>
+          <select [(ngModel)]="productoEditando.categoria">
+            <option>Suplementos</option>
+            <option>Ropa</option>
+            <option>Accesorios</option>
+          </select>
+        </div>
+
+        <div class="form-grupo">
+          <label>Precio:</label>
+          <input type="number" [(ngModel)]="productoEditando.precio" placeholder="Precio en pesos" />
+        </div>
+
+        <div class="form-grupo">
+          <label>Stock:</label>
+          <input type="number" [(ngModel)]="productoEditando.stock" placeholder="Cantidad disponible" />
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-guardar" (click)="guardarProducto()">
+            <i class="fas fa-save"></i>
+            Guardar Cambios
+          </button>
+          <button class="btn-cancelar" (click)="cerrarModalProducto()">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

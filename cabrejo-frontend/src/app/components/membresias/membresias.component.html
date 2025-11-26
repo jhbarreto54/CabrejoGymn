@@ -1,0 +1,183 @@
+<div class="membresias-container">
+  <div class="membresias-header">
+    <h2>Membresías</h2>
+  </div>
+
+  <!-- Mensajes -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+
+  <!-- Mi Membresía Activa -->
+  <div *ngIf="!loading && miMembresia" class="row mb-4">
+    <div class="col-md-8">
+      <div class="card card-membresia">
+        <div class="card-header">
+          <h5>Membresía Actual</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-group">
+                <label>Plan</label>
+                <h6>{{ miMembresia.plan.nombre }}</h6>
+              </div>
+              <div class="info-group mt-3">
+                <label>Precio Mensual</label>
+                <h6>${{ miMembresia.plan.precio }}</h6>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="info-group">
+                <label>Fecha Inicio</label>
+                <p>{{ formatDate(miMembresia.fecha_inicio) }}</p>
+              </div>
+              <div class="info-group mt-3">
+                <label>Fecha Vencimiento</label>
+                <p>{{ formatDate(miMembresia.fecha_fin) }}</p>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="info-group">
+                <label>Estado</label>
+                <span [class]="'badge ' + obtenerEstadoBadgeClass(miMembresia.estado)">
+                  {{ obtenerEstadoLabel(miMembresia.estado, miMembresia.esta_vencida) }}
+                </span>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="info-group">
+                <label>Días Restantes</label>
+                <h6 [class]="miMembresia.por_vencer_en_dias <= 7 ? 'text-danger' : ''">
+                  {{ miMembresia.por_vencer_en_dias }} días
+                </h6>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <button 
+                class="btn btn-primary w-100" 
+                (click)="abrirRenovar()"
+                [disabled]="miMembresia.estado !== 'activa' && !miMembresia.esta_vencida"
+              >
+                <i class="fas fa-redo"></i> Renovar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card informativo -->
+    <div class="col-md-4">
+      <div class="card card-info">
+        <div class="card-body text-center">
+          <i class="fas fa-check-circle text-success" style="font-size: 3rem; margin-bottom: 15px;"></i>
+          <h6>¡Tu membresía está activa!</h6>
+          <p class="text-muted small">
+            Accede a todas las clases y beneficios de tu plan
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sin membresía activa -->
+  <div *ngIf="!loading && !miMembresia" class="alert alert-info">
+    <i class="fas fa-info-circle"></i>
+    No tienes una membresía activa. Elige un plan para comenzar.
+  </div>
+
+  <!-- Historial de Membresías -->
+  <div *ngIf="!loading && historialMembresias && historialMembresias.length > 0" class="row mt-5">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5>Historial de Membresías</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Plan</th>
+                  <th>Precio</th>
+                  <th>Fecha Inicio</th>
+                  <th>Fecha Fin</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let membresia of historialMembresias">
+                  <td>{{ membresia.plan.nombre }}</td>
+                  <td>${{ membresia.plan.precio }}</td>
+                  <td>{{ formatDate(membresia.fecha_inicio) }}</td>
+                  <td>{{ formatDate(membresia.fecha_fin) }}</td>
+                  <td>
+                    <span [class]="'badge ' + obtenerEstadoBadgeClass(membresia.estado)">
+                      {{ obtenerEstadoLabel(membresia.estado, membresia.esta_vencida) }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Renovar Membresía -->
+  <div *ngIf="showRenovarModal" class="modal-backdrop fade show" style="display: block;">
+    <div class="modal fade show" style="display: block;">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Renovar Membresía</h5>
+            <button type="button" class="btn-close" (click)="cerrarRenovar()"></button>
+          </div>
+
+          <div class="modal-body">
+            <p>Elige un plan para renovar tu membresía:</p>
+            
+            <div class="planes-list">
+              <div *ngFor="let plan of planes" class="plan-item">
+                <div class="plan-header">
+                  <h6>{{ plan.nombre }}</h6>
+                  <span class="price">${{ plan.precio }}/mes</span>
+                </div>
+                <button 
+                  class="btn btn-sm btn-primary" 
+                  (click)="renovar(plan.id)"
+                >
+                  Seleccionar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="cerrarRenovar()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
